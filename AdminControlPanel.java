@@ -22,6 +22,8 @@ public class AdminControlPanel extends JFrame{ // Implements Singelton and manag
     private JButton groupTotalButton;
     private JButton tweetTotalButton;
     private JButton positiveButton;
+    private JButton verifyUsersId; // Verify the IDs of users if there meet specified criteria
+    private JButton lastUpdatedButton; // Finds the user who made the last update
 
     private JTree tree;
 
@@ -253,6 +255,58 @@ public class AdminControlPanel extends JFrame{ // Implements Singelton and manag
                 User selectedUser = (User) user;
                 // Opens the user view
                 new UserView(selectedUser, AdminControlPanel.getInstance());
+            }
+        });
+
+        verifyUsersId = new JButton("Verify User IDs");
+        verifyUsersId.setBounds(550, 500, 180,50);
+        mainPanel.add(verifyUsersId);
+
+        verifyUsersId.addActionListener(e ->{
+            boolean validId = true;
+            String message;
+
+            HashSet<String> ids = new HashSet<>(); // This is to check duplciates
+
+            for(User user : users){
+                if(user.getId().contains(" ") || !ids.add(user.getId())){ // If there is a space or duplicate ID then it is not valid
+                    validId = false;
+                }
+            }
+
+            for(UserGroup group : groups){
+                if(group.getId().contains(" ") || !ids.add(group.getId())){ // If there is a space or duplicate ID then it is not valid
+                    validId = false;
+                }
+            }
+
+            if(validId){
+                message = "Valid Ids";
+            }
+            else{
+                message = "Invalid Ids";
+            }
+            
+
+            JOptionPane.showMessageDialog(null, message);
+
+        });
+
+        lastUpdatedButton = new JButton("Last Updated User");
+        lastUpdatedButton.setBounds(730, 500, 180, 50);
+        mainPanel.add(lastUpdatedButton);
+
+        lastUpdatedButton.addActionListener(e ->{
+            User lastUpdated = null;
+
+            for(User user : users){
+                if(lastUpdated == null || user.getLastUpdateTime() > lastUpdated.getLastUpdateTime()){ // Replace the lastUpdated until the most recent is found
+                    lastUpdated = user;
+                }
+            }
+
+            if(lastUpdated != null){
+                JOptionPane.showMessageDialog(null, "Last Updated User - " + lastUpdated.getId());
             }
         });
     }

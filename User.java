@@ -1,11 +1,16 @@
 import java.util.HashSet;
 import java.util.ArrayList;
+
+
 public class User extends UserControl implements Subject {
     private HashSet<User> followers; // Chose hashset as it doesnt allow duplicates
     private HashSet<User> following;
     private ArrayList<String> posts; // This is for posts
     private ArrayList<String> feed;
     private ArrayList<Observer> observers;
+
+    private long timeCreated; // Time of user creation
+    private long lastUpdate; // Last updated time
 
     public User(String id){ // Instantiates the list of followers and following
         super(id);
@@ -14,6 +19,21 @@ public class User extends UserControl implements Subject {
         posts = new ArrayList<>();
         feed = new ArrayList<>();
         observers = new ArrayList<>();
+
+        timeCreated = System.currentTimeMillis(); // The time the user was created
+        lastUpdate = timeCreated; // Start it off at the time it was created
+    }
+
+    public long getTimeCreated(){ // Get the time the user was created
+        return timeCreated;
+    }
+
+    public long getLastUpdateTime(){ // Return the last updated time
+        return lastUpdate;
+    }
+
+    public void setLastUpdateTime(long time){ // Set a newer update time
+        lastUpdate = time;
     }
 
     public void addFollower(User user){ // Helper method to add a follower to the HashSet
@@ -53,6 +73,8 @@ public class User extends UserControl implements Subject {
 
     public void recieveTweet(String message){
         feed.add(message);
+        lastUpdate = System.currentTimeMillis(); // Update the time updated
+
         notifyObserver();
     }
 
@@ -61,6 +83,8 @@ public class User extends UserControl implements Subject {
 
         String post = getId() + "- " + tweet;
         feed.add(post);
+
+        lastUpdate = System.currentTimeMillis(); // Update the time updated
 
         for(User follower : followers){
             follower.recieveTweet(post);

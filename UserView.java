@@ -2,6 +2,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.util.Date; // Using this to change the update and creation times to be readable
 
 public class UserView extends JFrame implements Observer{
     
@@ -15,16 +16,32 @@ private JTextArea tweet;
 private JPanel mainPanel;
 private JTextArea following;
 
+private JLabel creationTimeLabel;
+private JLabel updatedTimeLabel;
+
 public UserView(User user, AdminControlPanel admin){
     this.user = user;
     this.admin = admin;
     user.attach(this); // Add this window as an observer to the user
 
     setTitle(user.getId() + " User View");
-    setSize(515, 600);
+    setSize(515, 650);
     setResizable(false);
     setLayout(null);
     initializeBackground();
+
+    // Labels for both time creation and updated times, using the date import to make the time more readable
+    creationTimeLabel = new JLabel("Time created - " + new Date(user.getTimeCreated()));
+    creationTimeLabel.setBounds(10,580,450,20);
+    creationTimeLabel.setForeground(Color.WHITE);
+    mainPanel.add(creationTimeLabel);
+
+    updatedTimeLabel = new JLabel("Last Update - " + new Date(user.getLastUpdateTime()));
+    updatedTimeLabel.setBounds(10, 560, 450, 20);
+    updatedTimeLabel.setForeground(Color.WHITE);
+    mainPanel.add(updatedTimeLabel);
+
+
     setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE); // Closes upon exit of tab
     addWindowListener(new WindowAdapter(){
         @Override
@@ -163,6 +180,7 @@ private void refreshFollowing(){
 
 @Override
 public void update(){
+    updatedTimeLabel.setText("Last Update - " + new Date(user.getLastUpdateTime())); // Update the time
     refreshFollowing();
     refreshTweets();
 }
